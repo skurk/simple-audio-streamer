@@ -4,19 +4,21 @@ This project provides a minimalist, ultra-simple WebRTC audio streamer from any 
 
 ## What is this?
 
-simple-audio-streamer is a minimalist command line audio streaming written in C++, which should run on most Liunux variants.
-It provides a simple web server on the given port using TCP, and audio is streamed using UDP over the same port using low-latency WebRTC.
-Audio sources can be devices from PulseAudio, Alsa, a test tone, a local audio file, or an external audio stream you want to forward.
+This is a minimalist command-line audio streamer written in C++ for Linux.
+It provides a simple web server on the given port using TCP, while the audio is streamed on the same port using UDP using low-latency WebRTC.
+It supports a range of audio sources, such as PulseAudio and Alsa, as well as being able to generate a test tone, play a local audio file, or use to forward an external audio stream.
 
 ## License
 
-simple-audio-streamer is released under the GNU General Public License v3.0.
+The simple-audio-streamer is released under the GNU General Public License v3.0.
 
 ## How to build
 
 If you are using Ubuntu, the following packages are required:
 
 `sudo apt install libsoup-3.0 json-glib-1.0 gstreamer-1.0 gstreamer-sdp-1.0 gstreamer-webrtc-1.0`
+
+If you are running another Linux variant, the above should give you some clues on what to install.
 
 ## How to run
 
@@ -62,9 +64,13 @@ If you are using Ubuntu, the following packages are required:
 ## Network ports
 
 If your server is behind a NAT and you want to access it from the outside, forward both TCP and UDP packets.
-TCP is used for the built-in HTML page, UDP is used for the audio stream.
+TCP is used for the built-in HTML server, UDP is used for the live audio stream.
 
-No authorization is required to access the service. Use at your own risk.
+## Security warning
+
+<strong>No authorization</strong> is required to access this service.
+
+Use at your own risk.
 
 ## Author
 

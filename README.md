@@ -7,6 +7,8 @@ This project provides a minimalist, ultra-simple WebRTC audio streamer from any 
 simple-audio-streamer is a minimalist command line audio streaming written in C++, which should run on most Liunux variants.
 It provides a simple web server on the given port using TCP, and audio is streamed using UDP over the same port using low-latency WebRTC.
 
+simple-audio-streamer is released under the GNU General Public License v3.0.
+
 ## How to build
 
 If you are using Ubuntu, the following packages are required:
@@ -15,7 +17,7 @@ If you are using Ubuntu, the following packages are required:
 
 ## How to run
 
-PulseAudio example:
+<strong>PulseAudio example:</strong>
 <ul>
   First, list the available sources:
   <pre>$ pactl list short sources</pre>
@@ -32,6 +34,26 @@ PulseAudio example:
 
   <pre>./simple-audio-streamer --port 7300 \
       --source 'pulsesrc device=alsa_output.usb-Burr-Brown_from_TI_USB_Audio_CODEC-00.analog-stereo.monitor'</pre>
+</ul>
+
+<strong>Alsa example:</strong>
+<ul>
+  <pre>./simple-audio-streamer --source 'alsasrc device=hw:1,0' --port 7300</pre>
+</ul>
+
+<strong>Stream local audio file:</strong>
+<ul>
+  <pre>./simple-audio-streamer --source '/home/user/Music/song.flac' --port 7300</pre>
+</ul>
+
+<strong>Forward network audio source:</strong>
+<ul>
+  <pre>./simple-audio-streamer --source 'https://example.org/live.mp3' --port 7300</pre>
+</ul>
+
+<strong>Play a test tone:</strong>
+<ul>
+  <pre>./simple-audio-streamer --source 'audiotestsrc is-live=true wave=sine' --port 7300</pre>
 </ul>
 
 ## Network ports

@@ -6,6 +6,9 @@ This project provides a minimalist, ultra-simple WebRTC audio streamer from any 
 
 simple-audio-streamer is a minimalist command line audio streaming written in C++, which should run on most Liunux variants.
 It provides a simple web server on the given port using TCP, and audio is streamed using UDP over the same port using low-latency WebRTC.
+Audio sources can be devices from PulseAudio, Alsa, a test tone, a local audio file, or an external audio stream you want to forward.
+
+## License
 
 simple-audio-streamer is released under the GNU General Public License v3.0.
 

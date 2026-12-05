@@ -33,20 +33,24 @@ void dispatch(std::function<void()> action) {
 struct Options {
 	std::string source;
 	std::string stun;
+	std::string tlsCert;
+	std::string tlsKey;
 	guint port = 0;
 };
 
 void usage(std::ostream& out) {
-	out << "Usage: streamux --source SOURCE --port PORT [--stun-server stun://HOST:PORT]\n"
+	out << "Usage: streamux --source SOURCE --port PORT --tls-cert CERT --tls-key KEY [--stun-server stun://HOST:PORT]\n"
 		<< "SOURCE: local file, GStreamer URI, or raw-audio source expression.\n"
-		<< "Example: streamux --source 'audiotestsrc is-live=true' --port 8080\n"
-		<< "Open http://SERVER:PORT/; allow TCP and UDP on PORT. One listener only.\n";
+		<< "CERT and KEY: PEM certificate chain and matching private key files.\n"
+		<< "Example: streamux --source 'audiotestsrc is-live=true' --port 8080 --tls-cert cert.pem --tls-key key.pem\n"
+		<< "Open https://SERVER:PORT/; allow TCP and UDP on PORT. One listener only.\n";
 }
 
 bool parseOptions(int argc, char** argv, Options& options) {
 	for (int i = 1; i < argc; ++i) {
 		const std::string name = argv[i];
-		if (name != "--source" && name != "--port" && name != "--stun-server") {
+		if (name != "--source" && name != "--port" && name != "--stun-server"
+			&& name != "--tls-cert" && name != "--tls-key") {
 			std::cerr << "Unknown argument: " << name << '\n';
 			return false;
 		}
@@ -57,6 +61,8 @@ bool parseOptions(int argc, char** argv, Options& options) {
 		const std::string value = argv[i];
 		if (name == "--source" && options.source.empty()) options.source = value;
 		else if (name == "--stun-server" && options.stun.empty()) options.stun = value;
+		else if (name == "--tls-cert" && options.tlsCert.empty()) options.tlsCert = value;
+		else if (name == "--tls-key" && options.tlsKey.empty()) options.tlsKey = value;
 		else if (name == "--port" && options.port == 0) {
 			unsigned port = 0;
 			const auto result = std::from_chars(value.data(), value.data() + value.size(), port);
@@ -71,8 +77,8 @@ bool parseOptions(int argc, char** argv, Options& options) {
 			return false;
 		}
 	}
-	if (options.source.empty() || options.port == 0) {
-		std::cerr << "Both --source and --port are required.\n";
+	if (options.source.empty() || options.port == 0 || options.tlsCert.empty() || options.tlsKey.empty()) {
+		std::cerr << "--source, --port, --tls-cert and --tls-key are required.\n";
 		return false;
 	}
 	if (!options.stun.empty() && options.stun.compare(0, 7, "stun://") != 0) {
@@ -511,7 +517,7 @@ class Application {
 public:
 	explicit Application(Options options) : options_(std::move(options)) {
 		loop_ = g_main_loop_new(nullptr, FALSE);
-		server_ = soup_server_new("server-header", "simple-audio-streamer", nullptr);
+		server_ = soup_server_new("server-header", "Streamux", nullptr);
 	}
 	~Application() {
 		soup_server_disconnect(server_);
@@ -523,19 +529,30 @@ public:
 	}
 
 	int run() {
+		GError* error = nullptr;
+		GTlsCertificate* certificate = g_tls_certificate_new_from_files(
+			options_.tlsCert.c_str(), options_.tlsKey.c_str(), &error);
+		if (!certificate) {
+			std::cerr << "Cannot load TLS certificate and key: " << error->message << '\n';
+			g_error_free(error);
+			return 1;
+		}
+		soup_server_set_tls_certificate(server_, certificate);
+		g_object_unref(certificate);
 		soup_server_add_handler(server_, nullptr, onHttp, this, nullptr);
 		soup_server_add_websocket_handler(server_, "/ws", nullptr, nullptr, onWebsocket, this, nullptr);
 		soup_server_add_handler(server_, "/ws", onHttp, this, nullptr);
-		GError* error = nullptr;
-		if (!soup_server_listen_all(server_, options_.port, SOUP_SERVER_LISTEN_IPV4_ONLY, &error)) {
+		const auto listenOptions = static_cast<SoupServerListenOptions>(
+			SOUP_SERVER_LISTEN_HTTPS | SOUP_SERVER_LISTEN_IPV4_ONLY);
+		if (!soup_server_listen_all(server_, options_.port, listenOptions, &error)) {
 			std::cerr << "Cannot listen on TCP port " << options_.port << ": " << error->message << '\n';
 			g_error_free(error);
 			return 1;
 		}
 		const guint interrupt = g_unix_signal_add(SIGINT, onSignal, this);
 		const guint terminate = g_unix_signal_add(SIGTERM, onSignal, this);
-		std::cout << "simple-audio-streamer: http://0.0.0.0:" << options_.port
-				  << "/ (HTTP TCP / WebRTC UDP " << options_.port << ")\n" << std::flush;
+		std::cout << "Streamux: https://0.0.0.0:" << options_.port
+				  << "/ (HTTPS TCP / WebRTC UDP " << options_.port << ")\n" << std::flush;
 		g_main_loop_run(loop_);
 		g_source_remove(interrupt);
 		g_source_remove(terminate);
@@ -629,3 +646,4 @@ int main(int argc, char** argv) {
 	gst_deinit();
 	return result;
 }
+

@@ -61,6 +61,8 @@ If you are running another Linux variant, the above should give you some clues o
   <pre>./simple-audio-streamer --source 'audiotestsrc is-live=true wave=sine' --port 7300</pre>
 </ul>
 
+You obviously need to add the parameters for ssl certificates as well. LetsEncrypt can provide you with easy alternatives here.
+
 ## Network ports
 
 If your server is behind a NAT and you want to access it from the outside, forward both TCP and UDP packets.

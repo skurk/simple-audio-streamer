@@ -39,10 +39,10 @@ struct Options {
 };
 
 void usage(std::ostream& out) {
-	out << "Usage: streamux --source SOURCE --port PORT --tls-cert CERT --tls-key KEY [--stun-server stun://HOST:PORT]\n"
+	out << "Usage: simple-audio-streamer --source SOURCE --port PORT --tls-cert CERT --tls-key KEY [--stun-server stun://HOST:PORT]\n"
 		<< "SOURCE: local file, GStreamer URI, or raw-audio source expression.\n"
 		<< "CERT and KEY: PEM certificate chain and matching private key files.\n"
-		<< "Example: streamux --source 'audiotestsrc is-live=true' --port 8080 --tls-cert cert.pem --tls-key key.pem\n"
+		<< "Example: simple-audio-streamer --source 'audiotestsrc is-live=true' --port 8080 --tls-cert cert.pem --tls-key key.pem\n"
 		<< "Open https://SERVER:PORT/; allow TCP and UDP on PORT. One listener only.\n";
 }
 

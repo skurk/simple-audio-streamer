@@ -14,7 +14,7 @@ The simple-audio-streamer is released under the GNU General Public License v3.0.
 
 ## How to build
 
-If you are using Ubuntu, the following packages are required:
+If you are using Ubuntu, the following packages are required and can be installed with:
 
 `sudo apt install libsoup-3.0 json-glib-1.0 gstreamer-1.0 gstreamer-sdp-1.0 gstreamer-webrtc-1.0`
 
